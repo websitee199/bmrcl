@@ -125,6 +125,52 @@ body {
   padding: 0 16px;
 }
 
+/* Low Balance Reminder Banner */
+.low-bal-banner {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-left: 4px solid #dc2626;
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #991b1b;
+  box-shadow: 0 2px 6px rgba(220, 38, 38, 0.08);
+}
+
+.low-bal-banner.hidden {
+  display: none;
+}
+
+.low-bal-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: #fee2e2;
+  color: #dc2626;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.low-bal-text h4 {
+  margin: 0 0 2px;
+  font-size: 13px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.low-bal-text p {
+  margin: 0;
+  font-size: 12px;
+  color: #b91c1c;
+  line-height: 1.35;
+}
+
 /* Corporate Smart Card */
 .transit-card {
   background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #1a237e 100%);
@@ -184,6 +230,10 @@ body {
   letter-spacing: -0.5px;
 }
 
+.balance-value.low {
+  color: #fca5a5;
+}
+
 .card-footer {
   display: flex;
   justify-content: space-between;
@@ -207,6 +257,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 10px;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
 }
 
@@ -331,9 +382,10 @@ body {
 }
 
 .fare-btn:disabled {
-  opacity: 0.45;
+  opacity: 0.4;
   cursor: not-allowed;
-  background: #f1f5f9;
+  background: #e2e8f0;
+  color: #94a3b8;
 }
 
 /* Dropdown Selector */
@@ -359,6 +411,7 @@ select:focus {
 select:disabled {
   opacity: 0.45;
   cursor: not-allowed;
+  background-color: #e2e8f0;
 }
 
 /* Single ₹150 Top-up Button */
@@ -437,16 +490,17 @@ select:disabled {
   font-weight: 700;
   background: #fef3c7;
   color: #b45309;
-  padding: 2px 7px;
+  padding: 3px 8px;
   border-radius: 5px;
   font-size: 12px;
+  flex-shrink: 0;
 }
 
-/* 8-Hour Today-Tapped Popup Modal */
+/* 8-Hour Tap Done Popup Modal */
 .popup-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.55);
+  background: rgba(15, 23, 42, 0.6);
   backdrop-filter: blur(2px);
   display: flex;
   align-items: center;
@@ -463,20 +517,20 @@ select:disabled {
 .popup-card {
   background: var(--surface);
   width: 100%;
-  max-width: 340px;
+  max-width: 350px;
   border-radius: 16px;
-  padding: 22px 20px;
+  padding: 24px 20px;
   text-align: center;
   box-shadow: 0 20px 35px -10px rgba(15, 23, 42, 0.35);
   border: 1px solid var(--border);
 }
 
 .popup-icon {
-  width: 46px;
-  height: 46px;
+  width: 50px;
+  height: 50px;
   margin: 0 auto 12px;
-  background: #e0f2fe;
-  color: var(--vajra-blue);
+  background: #dcfce7;
+  color: #15803d;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -485,57 +539,9 @@ select:disabled {
 
 .popup-card h3 {
   margin: 0 0 6px;
-  font-size: 17px;
-  font-weight: 700;
+  font-size: 18px;
+  font-weight: 800;
   color: var(--text-dark);
 }
 
 .popup-card p {
-  margin: 0 0 14px;
-  font-size: 13px;
-  color: var(--text-muted);
-  line-height: 1.45;
-}
-
-.popup-meta {
-  background: #f8fafc;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 8px 10px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--primary);
-  margin-bottom: 16px;
-}
-
-.popup-close-btn {
-  width: 100%;
-  background: var(--primary);
-  color: white;
-  border: none;
-  padding: 11px;
-  border-radius: 10px;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-/* Corporate Footer */
-footer {
-  background: var(--surface);
-  border-top: 1px solid var(--border);
-  text-align: center;
-  padding: 16px;
-  font-size: 12px;
-  color: var(--text-muted);
-  margin-top: auto;
-}
-
-footer strong {
-  color: var(--text-dark);
-}
