@@ -4,23 +4,26 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>BMRCL Beta Project | Corporate Transit Portal</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="./style.css">
 </head>
 <body>
 
-  <!-- 8-Hour "Today You Tapped" Reminder Popup -->
-  <div class="popup-overlay hidden" id="today-tapped-popup">
+  <!-- 8-Hour "Tap Done" Popup -->
+  <div class="popup-overlay hidden" id="tap-done-popup">
     <div class="popup-card">
       <div class="popup-icon">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
           <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
           <polyline points="22 4 12 14.01 9 11.01"/>
         </svg>
       </div>
-      <h3>Today You Tapped</h3>
-      <p id="popup-desc">A transit fare deduction was already recorded today.</p>
+      <h3>Tap Done</h3>
+      <p id="popup-desc">Today's transit fare deduction is recorded and fare buttons are auto-disabled for 8 hours.</p>
       <div class="popup-meta" id="popup-meta-info">Last Tap: ₹30 (Ordinary) • 10:15 AM</div>
-      <button type="button" class="popup-close-btn" onclick="dismissPopup()">Got It</button>
+      <div class="popup-low-warn hidden" id="popup-low-bal-alert">
+        Low Balance Reminder: Your balance is below ₹100. Please recharge soon!
+      </div>
+      <button type="button" class="popup-close-btn" id="popup-close-btn">OK, Got It</button>
     </div>
   </div>
 
@@ -54,6 +57,21 @@
 
   <main class="main-wrap">
 
+    <!-- Low Balance Reminder Banner (Triggers when balance < ₹100) -->
+    <div class="low-bal-banner hidden" id="low-balance-banner">
+      <div class="low-bal-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+          <line x1="12" y1="9" x2="12" y2="13"/>
+          <line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+      </div>
+      <div class="low-bal-text">
+        <h4>Low Balance Reminder</h4>
+        <p id="low-bal-msg">Your card balance is ₹90.00 (below ₹100). Tap Add ₹150 Top-Up below.</p>
+      </div>
+    </div>
+
     <!-- Smart Card Display -->
     <div class="transit-card">
       <div class="card-header">
@@ -68,10 +86,10 @@
       </div>
     </div>
 
-    <!-- Live Status & 10-Min Lockout Alert -->
+    <!-- Live Status & 8-Hour Auto-Disable Timer -->
     <div class="alert-bar" id="status-bar">
       <span id="msg">Select bus mode & tap fare to deduct.</span>
-      <span id="lock-badge" class="lock-timer" style="display:none;">10:00</span>
+      <span id="lock-badge" class="lock-timer" style="display:none;">08:00:00</span>
     </div>
 
     <!-- Fare Deduction Panel -->
@@ -82,7 +100,7 @@
 
       <!-- Left: Vajra Mode | Right: Ordinary Mode -->
       <div class="mode-switch-wrapper">
-        <div class="mode-option" id="tab-vajra" onclick="setMode('Vajra Bus')">
+        <div class="mode-option" id="tab-vajra">
           <svg class="bus-icon" viewBox="0 0 24 24" fill="none" stroke="#0277bd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M8 6v6"/><path d="M15 6v6"/><path d="M2 12h19.6"/>
             <path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/>
@@ -91,7 +109,7 @@
           <span>Vajra Mode</span>
         </div>
 
-        <div class="mode-option active-ordinary" id="tab-ordinary" onclick="setMode('Ordinary')">
+        <div class="mode-option active-ordinary" id="tab-ordinary">
           <svg class="bus-icon" viewBox="0 0 24 24" fill="none" stroke="#ef6c00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="3" y="5" width="18" height="13" rx="2"/>
             <path d="M3 11h18"/><path d="M9 5v6"/><path d="M15 5v6"/>
@@ -109,7 +127,7 @@
       <div class="fare-grid" id="fare-buttons-grid"></div>
 
       <!-- Dropdown Fare Selector -->
-      <select id="fare-dropdown" onchange="handleDropdownSelect()">
+      <select id="fare-dropdown">
         <option value="">Select Custom Fare Amount (25, 30, 40, 60...)</option>
         <option value="14">₹14 — Stage 1 Fare</option>
         <option value="20">₹20 — Stage 2 Fare</option>
@@ -126,7 +144,7 @@
       <div class="section-header">
         <h2 class="section-title">3. Card Recharge</h2>
       </div>
-      <button class="topup-single-btn" id="topup-150-btn" onclick="executeTransaction(150, 'Top-up')">
+      <button type="button" class="topup-single-btn" id="topup-150-btn">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/>
         </svg>
@@ -138,10 +156,10 @@
     <div class="section-card">
       <div class="config-header">
         <h2 class="section-title" style="margin:0;">Cloud Sheet Connection</h2>
-        <button type="button" class="toggle-link-btn" id="toggle-url-btn" onclick="toggleConfigVisibility()">Hide Link</button>
+        <button type="button" class="toggle-link-btn" id="toggle-url-btn">Hide Link</button>
       </div>
       <div class="config-content" id="config-box">
-        <input type="url" id="web-url" placeholder="Paste Google Apps Script Web App URL (/exec)" oninput="handleUrlPaste()">
+        <input type="url" id="web-url" placeholder="Paste Google Apps Script Web App URL (/exec)">
       </div>
     </div>
 
@@ -151,6 +169,6 @@
     &copy; <strong>2026 All Rights Reserved Mahesh K</strong> | BMRCL Beta Project
   </footer>
 
-  <script src="script.js"></script>
+  <script src="./script.js"></script>
 </body>
 </html>
